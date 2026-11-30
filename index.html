@@ -478,7 +478,7 @@
 </head>
 <body>
 <canvas id="confettiCanvas"></canvas>
-<div class="toast-banner" id="toastBanner">🎉 太神速了！1分钟内极速通关！</div>
+<div class="toast-banner" id="toastBanner">🎉 太神速了！3分钟内极速通关！</div>
 
 <div class="container">
   <div class="card">
@@ -500,7 +500,7 @@
         <div class="timer-value" id="timerDisplay">00:00.0</div>
       </div>
 
-      <div class="status-text" id="statusText">1分钟内完成可触发庆祝特效 ⚡</div>
+      <div class="status-text" id="statusText">3分钟内完成可触发庆祝特效 ⚡</div>
     </div>
 
     <div class="actions">
@@ -531,12 +531,14 @@
       <span>平均每题: <strong id="avgTimeText">--</strong></span>
     </div>
     <ul class="history-list" id="historyList">
-      <li class="empty-history">抽取或自选题目并点击“开始”计时，<br>1分钟内完成触发烟花彩带庆祝！</li>
+      <li class="empty-history">抽取或自选题目并点击“开始”计时，<br>3分钟内完成触发烟花彩带庆祝！</li>
     </ul>
   </div>
 </div>
 
 <script>
+  const EGG_THRESHOLD_MS = 180000; // 3分钟彩蛋阈值
+
   let mode = 'unique';
   let pool = Array.from({ length: 40 }, (_, i) => i + 1);
   let completedSet = new Set();
@@ -844,7 +846,7 @@
     timerDisplay.classList.remove('fast');
     timerDisplay.classList.add('active');
     timerTitle.textContent = `第 ${currentQuestion} 题正在计时中...`;
-    statusText.textContent = '专注做题中，1分钟内完成触发庆祝特效 ⚡';
+    statusText.textContent = '专注做题中，3分钟内完成触发庆祝特效 ⚡';
 
     timerInterval = setInterval(() => {
       const elapsed = performance.now() - startTime;
@@ -861,7 +863,7 @@
     const elapsedMs = performance.now() - startTime;
     const finalFormatted = formatDuration(elapsedMs);
     const readableDuration = formatReadableTime(elapsedMs);
-    const isUnderOneMinute = elapsedMs <= 60000;
+    const isUnderThreeMinutes = elapsedMs <= EGG_THRESHOLD_MS;
 
     isTiming = false;
     numberCircle.classList.remove('timing');
@@ -869,7 +871,7 @@
     timerDisplay.textContent = finalFormatted;
     timerTitle.textContent = `第 ${currentQuestion} 题最终用时`;
 
-    if (isUnderOneMinute) {
+    if (isUnderThreeMinutes) {
       numberCircle.classList.add('celebrate');
       timerDisplay.classList.add('fast');
       triggerCelebration(currentQuestion, readableDuration);
@@ -885,11 +887,11 @@
       durationText: readableDuration,
       rawClock: finalFormatted,
       finishedAt: clockStr,
-      isFast: isUnderOneMinute
+      isFast: isUnderThreeMinutes
     });
 
-    statusText.textContent = isUnderOneMinute
-      ? `🎉 太棒了！第 ${currentQuestion} 题仅用 ${readableDuration}（1分钟内完成）！`
+    statusText.textContent = isUnderThreeMinutes
+      ? `🎉 太棒了！第 ${currentQuestion} 题仅用 ${readableDuration}（3分钟内完成）！`
       : `第 ${currentQuestion} 题已完成！用时 ${readableDuration}，可继续抽题或自选题号`;
 
     currentQuestion = null;
@@ -902,7 +904,7 @@
   function renderRecords() {
     historyCount.textContent = records.length;
     if (records.length === 0) {
-      historyList.innerHTML = '<li class="empty-history">抽取或自选题目并点击“开始”计时，<br>1分钟内完成触发烟花彩带庆祝！</li>';
+      historyList.innerHTML = '<li class="empty-history">抽取或自选题目并点击“开始”计时，<br>3分钟内完成触发烟花彩带庆祝！</li>';
       totalTimeText.textContent = '0秒';
       avgTimeText.textContent = '--';
       return;
@@ -918,7 +920,7 @@
         <div class="history-left">
           <span class="q-badge">第 ${item.question} 题</span>
           <span class="duration-tag">${item.durationText}</span>
-          ${item.isFast ? '<span class="fast-badge">⚡ 1分钟内</span>' : ''}
+          ${item.isFast ? '<span class="fast-badge">⚡ 3分钟内</span>' : ''}
         </div>
         <div class="history-right">
           <span>${item.rawClock}</span>
@@ -942,7 +944,7 @@
     timerDisplay.classList.remove('active', 'fast');
     timerTitle.textContent = '当前题目用时';
     questionLabel.textContent = '题库已重置';
-    statusText.textContent = '1分钟内完成可触发庆祝特效 ⚡';
+    statusText.textContent = '3分钟内完成可触发庆祝特效 ⚡';
     renderPoolGrid();
     updateButtons();
   }
